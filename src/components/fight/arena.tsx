@@ -21,12 +21,12 @@ export function Arena({ p1State, p2State }: ArenaProps) {
 
     // Scene
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x191970); // Dark Navy Blue
-    scene.fog = new THREE.Fog(0x191970, 10, 25);
+    scene.background = new THREE.Color(0x1a0d2b); // Dark Purple
+    scene.fog = new THREE.Fog(0x1a0d2b, 10, 30);
 
     // Camera
     const camera = new THREE.PerspectiveCamera(75, currentMount.clientWidth / currentMount.clientHeight, 0.1, 1000);
-    camera.position.set(0, 3, 8);
+    camera.position.set(0, 3, 9);
     camera.lookAt(0, 1, 0);
 
     // Renderer
@@ -34,36 +34,46 @@ export function Arena({ p1State, p2State }: ArenaProps) {
     renderer.setSize(currentMount.clientWidth, currentMount.clientHeight);
     renderer.setPixelRatio(window.devicePixelRatio);
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     currentMount.appendChild(renderer.domElement);
 
     // Lights
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
-    scene.add(ambientLight);
-    const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
-    directionalLight.position.set(5, 10, 7.5);
-    directionalLight.castShadow = true;
-    scene.add(directionalLight);
+    const hemisphereLight = new THREE.HemisphereLight(0xffffff, 0x3d2666, 1.5);
+    scene.add(hemisphereLight);
+
+    const mainLight = new THREE.DirectionalLight(0xffffff, 1.5);
+    mainLight.position.set(5, 10, 7.5);
+    mainLight.castShadow = true;
+    mainLight.shadow.mapSize.width = 1024;
+    mainLight.shadow.mapSize.height = 1024;
+    mainLight.shadow.camera.near = 0.5;
+    mainLight.shadow.camera.far = 50;
+    scene.add(mainLight);
     
+    const rimLight = new THREE.DirectionalLight(0xcc33ff, 2);
+    rimLight.position.set(-5, 2, -10);
+    scene.add(rimLight);
+
     // Ground
-    const groundGeo = new THREE.PlaneGeometry(30, 30);
-    const groundMat = new THREE.MeshStandardMaterial({ color: 0x2a2a8a });
+    const groundGeo = new THREE.PlaneGeometry(50, 50);
+    const groundMat = new THREE.MeshToonMaterial({ color: 0x3d2666 });
     const ground = new THREE.Mesh(groundGeo, groundMat);
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     scene.add(ground);
 
     // Players
-    const player1Geo = new THREE.CapsuleGeometry(0.5, 1, 4, 8);
-    const player1Mat = new THREE.MeshStandardMaterial({ color: 0xff4136 }); // Bright Red
+    const player1Geo = new THREE.CapsuleGeometry(0.5, 1.2, 4, 16);
+    const player1Mat = new THREE.MeshToonMaterial({ color: 0xff4136 }); // Bright Red
     const player1 = new THREE.Mesh(player1Geo, player1Mat);
-    player1.position.y = 1.5;
+    player1.position.y = 1.6;
     player1.castShadow = true;
     scene.add(player1);
 
-    const player2Geo = new THREE.CapsuleGeometry(0.5, 1, 4, 8);
-    const player2Mat = new THREE.MeshStandardMaterial({ color: 0xf0e68c }); // Electric Yellow
+    const player2Geo = new THREE.CapsuleGeometry(0.5, 1.2, 4, 16);
+    const player2Mat = new THREE.MeshToonMaterial({ color: 0xf0e68c }); // Electric Yellow
     const player2 = new THREE.Mesh(player2Geo, player2Mat);
-    player2.position.y = 1.5;
+    player2.position.y = 1.6;
     player2.castShadow = true;
     scene.add(player2);
 
@@ -87,9 +97,7 @@ export function Arena({ p1State, p2State }: ArenaProps) {
       }
       
       if (p2State.action === 'hit') {
-         player2.position.z = Math.sin(clock.elapsedTime * 80) * 0.2;
-      } else {
-         player2.position.z *= 0.8;
+         player2.position.x += Math.sin(clock.elapsedTime * 80) * 0.05;
       }
 
       renderer.render(scene, camera);
