@@ -1,3 +1,28 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "char-1",
+      "description": "A placeholder image for the character 'Ryu-san'",
+      "imageUrl": "https://picsum.photos/seed/ryusan/400/600",
+      "imageHint": "fighter portrait"
+    },
+    {
+      "id": "char-2",
+      "description": "A placeholder image for the character 'Chun-li'",
+      "imageUrl": "https://picsum.photos/seed/chunli/400/600",
+      "imageHint": "warrior woman"
+    },
+    {
+      "id": "char-3",
+      "description": "A placeholder image for the character 'Blanka-chan'",
+      "imageUrl": "https://picsum.photos/seed/blankachan/400/600",
+      "imageHint": "green monster"
+    },
+    {
+      "id": "char-4",
+      "description": "A placeholder image for the character 'Guile-kun'",
+      "imageUrl": "https://picsum.photos/seed/guilekun/400/600",
+      "imageHint": "soldier hero"
+    }
+  ]
 }
