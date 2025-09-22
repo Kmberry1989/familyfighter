@@ -1,10 +1,12 @@
 'use client';
-import React, { useRef, useEffect, Suspense } from 'react';
+import React, { useRef, useEffect, Suspense, useState } from 'react';
 import * as THREE from 'three';
 import { useLoader } from '@react-three/fiber';
 import { FBXLoader } from 'three-stdlib';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
+import { getDownloadURL, ref } from 'firebase/storage';
+import { storage } from '@/lib/firebase';
 
 interface PlayerState {
   position: { x: number; z: number };
@@ -16,12 +18,26 @@ interface ArenaProps {
   p2State: PlayerState;
 }
 
-const Character = ({ modelPath, color, position, action }: { modelPath: string, color: THREE.Color, position: THREE.Vector3, action: string }) => {
-  const fbx = useLoader(FBXLoader, modelPath);
+const Character = ({ modelFileName, color, position, action }: { modelFileName: string, color: THREE.Color, position: THREE.Vector3, action: string }) => {
+  const [modelUrl, setModelUrl] = useState<string | null>(null);
+  
+  useEffect(() => {
+    const fetchModel = async () => {
+      try {
+        const url = await getDownloadURL(ref(storage, `models/${modelFileName}`));
+        setModelUrl(url);
+      } catch (error) {
+        console.error("Error fetching model from Firebase Storage:", error);
+      }
+    };
+    fetchModel();
+  }, [modelFileName]);
 
+  const fbx = useLoader(FBXLoader, modelUrl!);
   const modelRef = useRef<THREE.Group>(null!);
 
   useEffect(() => {
+    if(!fbx) return;
     // Apply initial material changes
     fbx.traverse((child) => {
       if ((child as THREE.Mesh).isMesh) {
@@ -33,10 +49,9 @@ const Character = ({ modelPath, color, position, action }: { modelPath: string, 
   }, [fbx, color]);
 
   useEffect(() => {
+    if(!modelRef.current) return;
     // Lerp positions for smooth movement
-    if (modelRef.current) {
-        modelRef.current.position.lerp(position, 0.1);
-    }
+    modelRef.current.position.lerp(position, 0.1);
 
     // Simple action animations
     if (action.includes('attack')) {
@@ -50,6 +65,8 @@ const Character = ({ modelPath, color, position, action }: { modelPath: string, 
     }
   }, [position, action]);
   
+  if (!modelUrl) return null;
+
   // Clone the model to use it for both players independently
   return <primitive object={fbx.clone()} ref={modelRef} scale={0.015} />;
 };
@@ -77,13 +94,13 @@ export function Arena({ p1State, p2State }: ArenaProps) {
           </mesh>
 
           <Character 
-            modelPath="/models/player.fbx" 
+            modelFileName="ryu-san.fbx" 
             color={new THREE.Color(0xff4136)} 
             position={new THREE.Vector3(p1State.position.x, 0, p1State.position.z)}
             action={p1State.action} 
           />
           <Character 
-            modelPath="/models/player.fbx" 
+            modelFileName="chun-li.fbx" 
             color={new THREE.Color(0xf0e68c)} 
             position={new THREE.Vector3(p2State.position.x, 0, p2State.position.z)}
             action={p2State.action} 
