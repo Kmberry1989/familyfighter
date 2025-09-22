@@ -24,7 +24,7 @@ export default function CharacterSelectPage() {
         {characters.map((character) => {
           const image = PlaceHolderImages.find((img) => img.id === character.imageId);
           return (
-            <Link key={character.id} href="/fight" passHref>
+            <Link key={character.id} href={`/fight?p1=${character.id}`} passHref>
               <CharacterCard character={character} image={image} />
             </Link>
           );

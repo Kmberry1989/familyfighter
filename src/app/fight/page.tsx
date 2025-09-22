@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, Suspense } from 'react';
 import { Arena } from '@/components/fight/arena';
 import { Hud } from '@/components/fight/hud';
 import { Controls, type ActionType, type MoveType } from '@/components/fight/controls';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
@@ -14,7 +14,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
+import { characters, type Character } from '@/lib/characters';
 
 type PlayerState = {
   health: number;
@@ -22,15 +23,24 @@ type PlayerState = {
   position: { x: number, z: number };
   action: 'idle' | 'light_attack' | 'heavy_attack' | 'block' | 'hit' | 'move_forward' | 'move_back';
   combo: number;
+  info: Character;
 };
 
 const MAX_HEALTH = 100;
 const ROUND_TIME = 99;
 
-export default function FightPage() {
+function FightPageContent() {
   const router = useRouter();
-  const [p1, setP1] = useState<PlayerState>({ health: MAX_HEALTH, charge: 0, position: { x: -2, z: 0 }, action: 'idle', combo: 0 });
-  const [p2, setP2] = useState<PlayerState>({ health: MAX_HEALTH, charge: 0, position: { x: 2, z: 0 }, action: 'idle', combo: 0 });
+  const searchParams = useSearchParams();
+
+  const p1Id = searchParams.get('p1') || '1';
+  const p2Id = searchParams.get('p2') || '2';
+
+  const p1Info = characters.find(c => c.id === p1Id) || characters[0];
+  const p2Info = characters.find(c => c.id === p2Id) || characters[1];
+
+  const [p1, setP1] = useState<PlayerState>({ health: MAX_HEALTH, charge: 0, position: { x: -2, z: 0 }, action: 'idle', combo: 0, info: p1Info });
+  const [p2, setP2] = useState<PlayerState>({ health: MAX_HEALTH, charge: 0, position: { x: 2, z: 0 }, action: 'idle', combo: 0, info: p2Info });
   const [timer, setTimer] = useState(ROUND_TIME);
   const [gameOver, setGameOver] = useState<string | null>(null);
 
@@ -134,4 +144,12 @@ export default function FightPage() {
       </AlertDialog>
     </div>
   );
+}
+
+export default function FightPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <FightPageContent />
+    </Suspense>
+  )
 }

@@ -7,10 +7,12 @@ import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { getDownloadURL, ref } from 'firebase/storage';
 import { storage } from '@/lib/firebase';
+import type { Character as CharacterInfo } from '@/lib/characters';
 
 interface PlayerState {
   position: { x: number; z: number };
   action: string;
+  info: CharacterInfo;
 }
 
 interface ArenaProps {
@@ -18,7 +20,7 @@ interface ArenaProps {
   p2State: PlayerState;
 }
 
-const Character = ({ modelFileName, color, position, action }: { modelFileName: string, color: THREE.Color, position: THREE.Vector3, action: string }) => {
+const Character = ({ color, position, action, modelFileName }: { modelFileName: string, color: THREE.Color, position: THREE.Vector3, action: string }) => {
   const [modelUrl, setModelUrl] = useState<string | null>(null);
   
   useEffect(() => {
@@ -27,7 +29,7 @@ const Character = ({ modelFileName, color, position, action }: { modelFileName: 
         const url = await getDownloadURL(ref(storage, `models/${modelFileName}`));
         setModelUrl(url);
       } catch (error) {
-        console.error("Error fetching model from Firebase Storage:", error);
+        console.error(`Error fetching model ${modelFileName} from Firebase Storage:`, error);
       }
     };
     fetchModel();
@@ -65,7 +67,7 @@ const Character = ({ modelFileName, color, position, action }: { modelFileName: 
     }
   }, [position, action]);
   
-  if (!modelUrl) return null;
+  if (!modelUrl) return <mesh position={position}><boxGeometry args={[1,2,1]} /><meshStandardMaterial color="gray" /></mesh>;
 
   // Clone the model to use it for both players independently
   return <primitive object={fbx.clone()} ref={modelRef} scale={0.015} />;
@@ -94,13 +96,13 @@ export function Arena({ p1State, p2State }: ArenaProps) {
           </mesh>
 
           <Character 
-            modelFileName="ryu-san.fbx" 
+            modelFileName={p1State.info.modelFileName}
             color={new THREE.Color(0xff4136)} 
             position={new THREE.Vector3(p1State.position.x, 0, p1State.position.z)}
             action={p1State.action} 
           />
           <Character 
-            modelFileName="chun-li.fbx" 
+            modelFileName={p2State.info.modelFileName} 
             color={new THREE.Color(0xf0e68c)} 
             position={new THREE.Vector3(p2State.position.x, 0, p2State.position.z)}
             action={p2State.action} 
