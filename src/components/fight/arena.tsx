@@ -19,12 +19,11 @@ interface ArenaProps {
   p2State: PlayerState;
 }
 
-const Character = ({ color, position, action, modelUrl }: { modelUrl: string | null, color: THREE.Color, position: THREE.Vector3, action: string }) => {
-  const fbx = useLoader(FBXLoader, modelUrl!);
+const Character = ({ color, position, action, modelUrl }: { modelUrl: string, color: THREE.Color, position: THREE.Vector3, action: string }) => {
+  const fbx = useLoader(FBXLoader, modelUrl);
   const modelRef = useRef<THREE.Group>(null!);
 
   const memoizedFbx = useMemo(() => {
-    if (!fbx) return null;
     const clonedFbx = fbx.clone();
     clonedFbx.traverse((child) => {
       if ((child as THREE.Mesh).isMesh) {
@@ -38,14 +37,12 @@ const Character = ({ color, position, action, modelUrl }: { modelUrl: string | n
 
   useEffect(() => {
     if(!modelRef.current) return;
-    // Lerp positions for smooth movement
     modelRef.current.position.lerp(position, 0.1);
 
-    // Simple action animations
     if (action.includes('attack')) {
         modelRef.current.rotation.z = Math.sin(Date.now() * 0.05) * 0.5;
     } else {
-        modelRef.current.rotation.z *= 0.9; // dampening
+        modelRef.current.rotation.z *= 0.9;
     }
 
     if (action === 'hit') {
@@ -53,8 +50,6 @@ const Character = ({ color, position, action, modelUrl }: { modelUrl: string | n
     }
   }, [position, action]);
   
-  if (!memoizedFbx) return <mesh position={position}><boxGeometry args={[1,2,1]} /><meshStandardMaterial color="gray" /></mesh>;
-
   return <primitive object={memoizedFbx} ref={modelRef} scale={0.015} />;
 };
 
