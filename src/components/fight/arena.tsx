@@ -1,9 +1,8 @@
 'use client';
-import React, { useRef, useEffect, Suspense, useState } from 'react';
+import React, { useRef, useEffect, Suspense, useState, useMemo } from 'react';
 import * as THREE from 'three';
-import { useLoader } from '@react-three/fiber';
+import { useLoader, Canvas } from '@react-three/fiber';
 import { FBXLoader } from 'three-stdlib';
-import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { getDownloadURL, ref } from 'firebase/storage';
 import { storage } from '@/lib/firebase';
@@ -20,34 +19,21 @@ interface ArenaProps {
   p2State: PlayerState;
 }
 
-const Character = ({ color, position, action, modelFileName }: { modelFileName: string, color: THREE.Color, position: THREE.Vector3, action: string }) => {
-  const [modelUrl, setModelUrl] = useState<string | null>(null);
-  
-  useEffect(() => {
-    const fetchModel = async () => {
-      try {
-        const url = await getDownloadURL(ref(storage, `models/${modelFileName}`));
-        setModelUrl(url);
-      } catch (error) {
-        console.error(`Error fetching model ${modelFileName} from Firebase Storage:`, error);
-      }
-    };
-    fetchModel();
-  }, [modelFileName]);
-
+const Character = ({ color, position, action, modelUrl }: { modelUrl: string | null, color: THREE.Color, position: THREE.Vector3, action: string }) => {
   const fbx = useLoader(FBXLoader, modelUrl!);
   const modelRef = useRef<THREE.Group>(null!);
 
-  useEffect(() => {
-    if(!fbx) return;
-    // Apply initial material changes
-    fbx.traverse((child) => {
+  const memoizedFbx = useMemo(() => {
+    if (!fbx) return null;
+    const clonedFbx = fbx.clone();
+    clonedFbx.traverse((child) => {
       if ((child as THREE.Mesh).isMesh) {
         (child as THREE.Mesh).material = new THREE.MeshToonMaterial({ color });
         child.castShadow = true;
         child.receiveShadow = true;
       }
     });
+    return clonedFbx;
   }, [fbx, color]);
 
   useEffect(() => {
@@ -67,10 +53,33 @@ const Character = ({ color, position, action, modelFileName }: { modelFileName: 
     }
   }, [position, action]);
   
-  if (!modelUrl) return <mesh position={position}><boxGeometry args={[1,2,1]} /><meshStandardMaterial color="gray" /></mesh>;
+  if (!memoizedFbx) return <mesh position={position}><boxGeometry args={[1,2,1]} /><meshStandardMaterial color="gray" /></mesh>;
 
-  // Clone the model to use it for both players independently
-  return <primitive object={fbx.clone()} ref={modelRef} scale={0.015} />;
+  return <primitive object={memoizedFbx} ref={modelRef} scale={0.015} />;
+};
+
+const CharacterLoader = ({ state, color, position }: { state: PlayerState, color: THREE.Color, position: THREE.Vector3 }) => {
+  const [modelUrl, setModelUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchModel = async () => {
+      try {
+        const url = await getDownloadURL(ref(storage, `models/${state.info.modelFileName}`));
+        setModelUrl(url);
+      } catch (error) {
+        console.error(`Error fetching model ${state.info.modelFileName} from Firebase Storage:`, error);
+      }
+    };
+    if (state.info.modelFileName) {
+      fetchModel();
+    }
+  }, [state.info.modelFileName]);
+
+  if (!modelUrl) {
+    return <mesh position={position}><boxGeometry args={[1,2,1]} /><meshStandardMaterial color="gray" /></mesh>;
+  }
+
+  return <Character modelUrl={modelUrl} color={color} position={position} action={state.action} />;
 };
 
 
@@ -95,17 +104,15 @@ export function Arena({ p1State, p2State }: ArenaProps) {
             <meshToonMaterial color={0x3d2666} />
           </mesh>
 
-          <Character 
-            modelFileName={p1State.info.modelFileName}
+          <CharacterLoader 
+            state={p1State}
             color={new THREE.Color(0xff4136)} 
             position={new THREE.Vector3(p1State.position.x, 0, p1State.position.z)}
-            action={p1State.action} 
           />
-          <Character 
-            modelFileName={p2State.info.modelFileName} 
+          <CharacterLoader
+            state={p2State}
             color={new THREE.Color(0xf0e68c)} 
             position={new THREE.Vector3(p2State.position.x, 0, p2State.position.z)}
-            action={p2State.action} 
           />
           <OrbitControls enabled={false} />
         </Suspense>
