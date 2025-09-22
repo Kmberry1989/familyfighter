@@ -1,0 +1,24 @@
+diff --git a/node_modules/@react-three/fiber/dist/index.js b/node_modules/@react-three/fiber/dist/index.js
+index 28509b5..a423528 100644
+--- a/node_modules/@react-three/fiber/dist/index.js
++++ b/node_modules/@react-three/fiber/dist/index.js
+@@ -32,7 +32,7 @@ function _interopNamespace(e) {
+ }
+ 
+ var React = require('react');
+-var reconciler = require('react-reconciler');
++var reconciler = require('react-reconciler/cjs/react-reconciler.production.min.js');
+ var three = require('three');
+ var tunnel = require('tunnel-rat');
+ var zu = require('zustand');
+diff --git a/node_modules/@react-three/fiber/dist/index.mjs b/node_modules/@react-three/fiber/dist/index.mjs
+index 8e8a60c..703ca85 100644
+--- a/node_modules/@react-three/fiber/dist/index.mjs
++++ b/node_modules/@react-three/fiber/dist/index.mjs
+@@ -1,5 +1,5 @@
+ import * as React from 'react';
+-import reconciler from 'react-reconciler';
++import reconciler from 'react-reconciler/cjs/react-reconciler.production.min.js';
+ import { D as DEG2RAD, V as Vector3, M as Matrix4, S as Sphere, a as Ray, b as Layers, O as Object3D, c as Quaternion, E as Euler, d as Color, B as Box3 } from './three-6052755e.mjs';
+ export { D as DEG2RAD, a as Ray, S as Sphere, M as Matrix4, V as Vector3 } from './three-6052755e.mjs';
+ import { T as ThreeEvent, i as isRef, r as a, R as Root, S as Stage, b as c, d as e, u as f, P as Private, g as h, h as j, j as k, k as l, l as m, m as n, I as p, A as q } from './web-5822184e.mjs';
