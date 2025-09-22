@@ -40,19 +40,19 @@ const nextConfig: NextConfig = {
       // Re-add the existing rule, but exclude /node_modules/
       {
         ...fileLoaderRule,
-        exclude: [...fileLoaderRule.exclude, /node_modules\//],
+        exclude: [...(fileLoaderRule.exclude || []), /node_modules\//],
       },
       // Safely chain this loader, and add icons folder to the magic
       {
         test: /\.svg$/i,
         issuer: fileLoaderRule.issuer,
-        resourceQuery: { not: [...fileLoaderRule.resourceQuery.not, /url/] }, // exclude if *.svg?url
+        resourceQuery: { not: [...(fileLoaderRule.resourceQuery?.not || []), /url/] }, // exclude if *.svg?url
         use: ['@svgr/webpack'],
       }
     )
 
     // Modify the file loader rule to ignore *.svg, since we have it handled now.
-    fileLoaderRule.exclude = [...fileLoaderRule.exclude, /\.svg$/i]
+    fileLoaderRule.exclude = [...(fileLoaderRule.exclude || []), /\.svg$/i]
 
     return config
   },
